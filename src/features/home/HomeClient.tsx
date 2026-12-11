@@ -1232,7 +1232,7 @@ export default function HomeClient() {
           </div>
 
           <div className="ph-copyright">
-            Â© 2026 PizzaHub. All rights reserved.
+            &copy; 2026 PizzaHub. All rights reserved.
           </div>
 
         </footer>
