@@ -1,5 +1,6 @@
 
 "use client";
+import { getCatalogImage } from "@/lib/catalog-images";
 
 /* eslint-disable @next/next/no-img-element */
 
@@ -914,8 +915,8 @@ export default function HomeClient() {
                       <div className="ph-product-image-wrap">
 
                         <FoodImage
-                          key={item.images?.[0]}
-                          src={item.images?.[0]}
+                          key={getCatalogImage(item) ?? item.images?.[0]}
+                          src={getCatalogImage(item) ?? item.images?.[0]}
                           alt={item.itemName}
                           className="ph-product-image"
                         />
@@ -1265,7 +1266,7 @@ export default function HomeClient() {
             <>
               <FoodImage
                 key={selected._id}
-                src={selected.images?.[0]}
+                src={getCatalogImage(selected) ?? selected.images?.[0]}
                 alt={selected.itemName}
                 className="ph-dialog-image"
               />

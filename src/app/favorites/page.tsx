@@ -1,4 +1,5 @@
 "use client";
+import { getCatalogImage } from "@/lib/catalog-images";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -322,7 +323,7 @@ export default function FavoritesPage() {
                 <div className="aspect-[5/4] overflow-hidden bg-[#240B0B]">
                   {item.images?.[0] ? (
                     <img
-                      src={item.images[0]}
+                      src={getCatalogImage(item) ?? item.images[0]}
                       alt={item.itemName}
                       loading="lazy"
                       className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"

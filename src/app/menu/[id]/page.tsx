@@ -1,4 +1,5 @@
 "use client";
+import { getCatalogImage } from "@/lib/catalog-images";
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -143,7 +144,7 @@ export default function PizzaDetailsPage() {
   const unitPrice = Math.round(avgBase * (isPizza ? (SIZE_OPTIONS.find((x) => x.id === size)?.multiplier ?? 1) : 1)) +
     (isPizza ? (CRUST_OPTIONS.find((x) => x.id === crust)?.price ?? 0) : 0) +
     chosenExtras.reduce((sum, extra) => sum + extra.price, 0);
-  const images = item?.images?.filter(Boolean) ?? [];
+  const images = item ? Array.from(new Set([getCatalogImage(item), ...(item.images ?? [])].filter((image): image is string => Boolean(image)))) : [];
   const vendorName = item?.vendor?.businessName || item?.vendor?.name || item?.businessName || item?.vendorName || "PizzaHub Restaurant";
 
   function addPizza() {
