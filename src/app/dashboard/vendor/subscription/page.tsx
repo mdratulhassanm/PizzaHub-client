@@ -181,6 +181,33 @@ export default function SubscriptionPage() {
 
     const token = await getToken(signal);
 
+    const syncResponse = await fetch(
+      API + "/api/subscriptions/reconcile",
+      {
+        method: "POST",
+        credentials: "include",
+        cache: "no-store",
+        signal,
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + token,
+        },
+        body: JSON.stringify({}),
+      }
+    );
+
+    const syncResult = await syncResponse.json()
+      .catch(() => null);
+
+    if (!syncResponse.ok || syncResult?.success !== true) {
+      throw new Error(
+        syncResult?.message ||
+        "Unable to verify the Stripe subscription."
+      );
+    }
+
+
+
     const response = await fetch(
       `${API}/api/vendor/overview`,
       {
