@@ -133,7 +133,7 @@ async function request(
   );
 
   const response = await fetch(
-    `${API}${endpoint}`,
+    (endpoint === "/api/menu" && options.method?.toUpperCase() === "POST" ? "/api/menu" : `${API}${endpoint}`),
     {
       ...options,
       credentials: "include",
