@@ -1,6 +1,11 @@
 
 import type { NextConfig } from "next";
 
+const backendURL = (
+  process.env.API_URL ||
+  "http://localhost:5000"
+).replace(/\/+$/, "");
+
 const nextConfig: NextConfig = {
   turbopack: {
     rules: {
@@ -9,6 +14,21 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+
+  async rewrites() {
+    return {
+      beforeFiles: [],
+
+      afterFiles: [
+        {
+          source: "/api/:path*",
+          destination: `${backendURL}/api/:path*`,
+        },
+      ],
+
+      fallback: [],
+    };
   },
 };
 
