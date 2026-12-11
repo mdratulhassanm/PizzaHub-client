@@ -5,17 +5,20 @@ export const runtime = "nodejs";
 
 export async function GET(request: NextRequest) {
   try {
-    const baseUrl =
+    const baseURL = (
       process.env.API_URL ||
       process.env.NEXT_PUBLIC_API_URL ||
-      "http://127.0.0.1:5000";
+      "http://127.0.0.1:5000"
+    ).replace(/\/+$/, "");
 
-    const url = new URL(
-      `${baseUrl.replace(/\/+$/, "")}/api/menu`
-    );
+    const url = new URL("/api/menu", baseURL);
 
     if (url.hostname === "localhost") {
       url.hostname = "127.0.0.1";
+    }
+
+    if (url.origin === request.nextUrl.origin) {
+      throw new Error("Backend URL points to frontend.");
     }
 
     url.search = request.nextUrl.search;
@@ -24,29 +27,48 @@ export async function GET(request: NextRequest) {
       method: "GET",
       cache: "no-store",
       headers: {
-        Accept: "application/json",
+        Accept: "application/json"
       },
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(15000)
     });
 
-    const data = await response.json();
+    const result = await response.json();
 
-    return NextResponse.json(data, {
+    const cacheable =
+      response.ok &&
+      result?.success === true &&
+      Array.isArray(result?.data);
+
+    const headers: Record<string, string> = cacheable
+      ? {
+          "Cache-Control":
+            "public, max-age=0, must-revalidate",
+          "Vercel-CDN-Cache-Control":
+            "public, s-maxage=45, stale-while-revalidate=180"
+        }
+      : {
+          "Cache-Control": "no-store"
+        };
+
+    return NextResponse.json(result, {
       status: response.status,
-      headers: {
-        "Cache-Control": "no-store",
-      },
+      headers
     });
   } catch (error) {
-    console.error("Menu API proxy error:", error);
+    console.error("Public menu API error:", error);
 
     return NextResponse.json(
       {
         success: false,
-        message: "Unable to connect to the PizzaHub backend.",
-        data: [],
+        message: "Unable to connect to PizzaHub backend.",
+        data: []
       },
-      { status: 502 }
+      {
+        status: 502,
+        headers: {
+          "Cache-Control": "no-store"
+        }
+      }
     );
   }
 }

@@ -273,7 +273,7 @@ export default function HomeClient() {
         setError("");
 
         const response = await fetch("/api/menu", {
-          cache: "no-store",
+          cache: "default",
           signal: controller.signal,
           headers: {
             Accept: "application/json",

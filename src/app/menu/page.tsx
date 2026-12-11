@@ -1,18 +1,4 @@
-"use client";
-
-import dynamic from "next/dynamic";
-
-const HomeClient = dynamic(
-  () => import("@/features/home/HomeClient"),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="ph-menu-loading">
-        Loading PizzaHub menu...
-      </div>
-    ),
-  }
-);
+import HomeClient from "@/features/home/HomeClient";
 
 export default function BrowseMenuPage() {
   return (
